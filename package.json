@@ -1,0 +1,13 @@
+{
+  "name": "mwosigi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "뭐시기 찾기 - 어설프게 기억한 이름으로 진짜 제품 이름을 찾아 주는 웹앱",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test",
+    "collect": "node scripts/collect.mjs"
+  }
+}
