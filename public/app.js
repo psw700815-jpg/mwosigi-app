@@ -283,7 +283,7 @@ $('how').addEventListener('click', () => {
 /* ---------- 연결 ---------- */
 async function api(path) {
   try {
-    const r = await fetch(`api/${path}`, { signal: AbortSignal.timeout(12000) });
+    const r = await fetch(`${ROOT}api/${path}`, { signal: AbortSignal.timeout(12000) });
     return await r.json();
   } catch (e) { return { live: false, code: e.name === 'TimeoutError' ? 'TIMEOUT' : 'OFFLINE' }; }
 }
