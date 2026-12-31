@@ -64,12 +64,13 @@ GenRank.com이 발표한 숫자가 아니라, GenRank.com에 모인 AI 답변에
 | 언제 | 우리 주소 | GenRank API | 파일 |
 | --- | --- | --- | --- |
 | 이름을 찾을 때 | `/api/search` | `GET /entities/search` | [`api/search.js`](api/search.js) |
-| 후보를 보여 줄 때 | `/api/explain` | `GET /categories/{key}/questions`, `GET /questions/results` | [`api/explain.js`](api/explain.js) |
-| 첫 화면을 열 때 | `/api/mix` | `GET /questions/results` (하루 한 번만 부르고 저장해 둔 값을 씀) | [`api/mix.js`](api/mix.js) |
+| 후보를 보여 줄 때 | `/api/explain` | `GET /questions/results`, 질문을 모를 때만 `GET /categories/{key}/questions` | [`api/explain.js`](api/explain.js) |
+| 새 주에 첫 화면을 열 때 | `/api/mix` | `GET /questions/results` | [`api/mix.js`](api/mix.js) |
 | 하루 한 번 이름을 모을 때 | GitHub Actions | `GET /categories`, `/runs`, `/categories/{key}/rankings`, `/categories/{key}/questions`, `/questions/results` | [`scripts/collect.mjs`](scripts/collect.mjs) |
 
 - API 키는 서버의 환경 변수 `GENRANK_API_KEY`에만 있습니다. 화면과 저장소에는 없습니다.
 - 같은 요청은 6~24시간 저장해 두고 다시 씁니다.
+- GenRank는 질문 결과를 질문 수만큼 하루 한도에서 뺍니다. 그래서 질문마다 답을 하루 동안 기억해 두고 없는 것만 부르며([`api/_genrank.js`](api/_genrank.js)의 `results()`), 한 번 찾을 때 질문 6개를 넘기지 않습니다.
 - 한도에 걸리거나 연결이 안 되면 `public/data/`에 저장해 둔 답변을 보여 주고, 그렇다고 화면에 알립니다.
 - GenRank 데이터 전체를 다시 배포하지 않습니다. 저장소에는 제품 이름과 짧은 문장 하나씩만 둡니다.
 

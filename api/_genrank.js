@@ -29,6 +29,21 @@ export async function genrank(path, params = {}, hours = 6) {
   }
 }
 
+/** 질문들의 답변. GenRank는 질문 수만큼 하루 한도에서 빼므로, 질문마다 따로 기억해 두고 없는 것만 부른다. */
+const answers = new Map();
+export async function results(slugs, hours = 24) {
+  const fresh = (s) => answers.has(s) && Date.now() - answers.get(s).at < hours * 36e5;
+  const need = slugs.filter((s) => !fresh(s));
+  if (need.length) {
+    try {
+      const { results: got = [] } = await genrank('/questions/results', { slugs: need.join(',') }, hours);
+      if (answers.size > 200) answers.clear();
+      for (const r of got) answers.set(r.question.slug, { at: Date.now(), r });
+    } catch (e) { if (!slugs.some((s) => answers.has(s))) throw e; }
+  }
+  return slugs.filter((s) => answers.has(s)).map((s) => answers.get(s).r);
+}
+
 export function send(res, status, body, seconds = 0) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');

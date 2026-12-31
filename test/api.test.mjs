@@ -33,6 +33,15 @@ test('질문을 몰라도 분야에서 찾아 설명을 가져온다', async () 
   const [s, b] = await call(explain, `/api/explain?c=${id(1)}~products-beauty~`);
   assert.equal(s, 200); assert.equal(b.week, '2026-12-27'); assert.equal(b.quotes[id(1)][0].text, '바르면 촉촉하고 오래 갑니다.'); assert.equal(b.quotes[id(1)][0].ai, 'Claude');
 });
+test('한 번 받은 질문은 다시 부르지 않고, 아는 질문이 있으면 분야를 찾지 않는다', async () => {
+  const n = seen.length;
+  const [s, b] = await call(explain, `/api/explain?c=${id(1)}~products-beauty~cream-ko&c=${id(2)}~products-beauty~`);
+  assert.equal(s, 200); assert.equal(b.quotes[id(1)].length, 1); assert.equal(seen.length, n);
+});
+test('질문은 한 번에 6개까지만 부른다', async () => {
+  await call(explain, `/api/explain?${[...'abcde'].map((x) => `c=${id(1)}~products-beauty~q-${x}`).join('&')}`);
+  assert.equal(new URL(seen.at(-1), 'http://x').searchParams.get('slugs').split(',').length, 5);
+});
 test('이상한 요청은 GenRank를 부르지 않고 거절한다', async () => {
   const n = seen.length;
   assert.equal((await call(explain, '/api/explain?c=../../x~a~b'))[0], 400); assert.equal((await call(search, '/api/search?q=a'))[0], 400); assert.equal(seen.length, n);

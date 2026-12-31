@@ -105,7 +105,7 @@ $('huh').addEventListener('click', () => startShow(0));
 let ready = false, waiting = '';
 /** 후보 셋과, 셋째만큼 비슷해서 더 보여 줄 것(최대 다섯) */
 function candidates(q, pool) {
-  const r = find(q, pool, 8).map((x) => ({ ...x })), last = r[2]?.rate ?? 0;
+  const r = find(q, pool, 8).map((x) => ({ ...x })).sort((a, b) => a.key - b.key + (!a.quote - !b.quote) / 50), last = r[2]?.rate ?? 0;
   return [r.slice(0, 3), r.slice(3).filter((x) => x.rate <= last)];
 }
 const ids = (a) => a.flat().map((x) => x.id).join();
@@ -264,6 +264,7 @@ function showMix(m) {
 /** 저장해 둔 값을 먼저 보여 주고, GenRank에 새 주의 답이 있으면 바꾼다. */
 async function loadMix() {
   try { showMix(await (await fetch(`${ROOT}data/mix.json`)).json()); } catch { return; }
+  if (Date.now() - Date.parse(mix.week) < 8 * 864e5) return; // 아직 같은 주라 답변이 바뀌지 않았다
   const now = await api('mix');
   if (now.live && now.week > mix.week && now.asked?.length === mix.asked.length && now.answers >= 20) showMix({ ...now, heads: now.groups.map((g) => [g.head, g.names.length]) });
 }
@@ -299,7 +300,12 @@ $('form').addEventListener('submit', (e) => {
   push(new URLSearchParams({ q })); search(q); input.blur(); scrollTo(0, 0);
 });
 $('again').addEventListener('click', () => { document.body.dataset.edit = ''; input.focus(); input.select(); });
-$('same').addEventListener('click', () => { push(new URLSearchParams({ q: MOM })); search(MOM); scrollTo(0, 0); });
+$('same').addEventListener('click', () => { // 첫 화면에 나온 바로 그 셋을 보여 준다
+  const g = bundles(items).find((x) => x.q === MOM);
+  if (g) { try { history.pushState(null, '', `${ROOT}m/${encodeURIComponent(g.slug)}`); } catch {} mixed(g); }
+  else { push(new URLSearchParams({ q: MOM })); search(MOM); }
+  scrollTo(0, 0);
+});
 $('home').addEventListener('click', () => { turn++; input.value = ''; push(''); home(); scrollTo(0, 0); });
 view.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -345,7 +351,7 @@ try {
   byId = new Map(items.map((x) => [x.id, x]));
   $('week').textContent = `· 제품 이름 ${items.length.toLocaleString()}개 · ${week} 측정 주`;
   ready = true;
-  const three = candidates(MOM, items)[0];
+  const three = bundles(items).find((x) => x.q === MOM)?.list || [];
   if (three.length === 3) $('three').querySelectorAll('span').forEach((el, i) => { el.textContent = three[i].name; });
   if (waiting) search(waiting); else route();
 } catch (e) {
