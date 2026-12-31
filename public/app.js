@@ -33,9 +33,9 @@ function nameHtml(it, marks) {
   return html.replaceAll('</mark><mark>', '') + (koName(it) ? `<small>${esc(koName(it))}</small>` : '');
 }
 
-function quoteHtml(it) {
+function quoteHtml(it, failed) {
   const q = it.quote;
-  if (!q) return `<p class="cat" style="margin-top:12px">AI가 이 제품을 설명한 문장은 아직 없어요. <a href="${GR}/e/${encodeURIComponent(it.slug)}">GenRank.com에서 보기</a></p>`;
+  if (!q) return `<p class="cat" style="margin-top:12px">${failed ? '지금은 AI의 설명을 가져오지 못했어요.' : 'AI가 이 제품을 설명한 문장은 아직 없어요.'} <a href="${GR}/e/${encodeURIComponent(it.slug)}">GenRank.com에서 보기</a></p>`;
   return `<blockquote>“${esc(q.text)}”<cite>${esc(q.ai)}의 답변 · <a href="${GR}/q/${encodeURIComponent(q.slug)}">GenRank.com 원본</a></cite></blockquote>`;
 }
 
@@ -96,7 +96,10 @@ async function search(q) {
       const box = view.querySelector(`[data-quote="${i}"]`); if (box) box.innerHTML = quoteHtml(it);
     });
     say(`GenRank.com에서 방금 확인했어요.${live.week ? ` (${live.week} 측정 주)` : ''}`);
-  } else say(live?.code === 'RATE_LIMITED' || live?.code === 'QUOTA_EXCEEDED' ? `지금 찾는 사람이 많아서 저장해 둔 답변을 보여 드려요. (${week} 측정 주)` : `저장해 둔 답변을 보여 드리고 있어요. (${week} 측정 주)`);
+  } else {
+    list.forEach((it, i) => { const box = view.querySelector(`[data-quote="${i}"]`); if (!it.quote && box) box.innerHTML = quoteHtml(it, true); });
+    say(live?.code === 'RATE_LIMITED' || live?.code === 'QUOTA_EXCEEDED' ? `지금 찾는 사람이 많아서 저장해 둔 답변을 보여 드려요. (${week} 측정 주)` : `저장해 둔 답변을 보여 드리고 있어요. (${week} 측정 주)`);
+  }
 }
 const say = (t) => { const el = $('live'); if (el) el.textContent = t; };
 
