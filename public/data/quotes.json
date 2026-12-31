@@ -76,13 +76,6 @@
   "slug": "skincare-products-deliver-results-budget-ko",
   "week": "2026-12-27"
  },
- "c74ce140-e147-4951-8765-e6a28450923b": {
-  "ai": "Gemini",
-  "text": "온몸과 얼굴에 모두 바를 수 있는 대용량 보습제로, 가성비 면에서는 최강자 중 하나입니다.",
-  "q": "가성비 좋은 스킨케어 제품은?",
-  "slug": "skincare-products-deliver-results-budget-ko",
-  "week": "2026-12-27"
- },
  "403c72e9-9f39-4f5c-8654-1ebbe6f167ad": {
   "ai": "ChatGPT",
   "text": "건성·몸에도 같이 쓸 때 특히 실속 있고, 지성 피부 얼굴에는 다소 무겁게 느껴질 수 있어요.",
@@ -144,6 +137,27 @@
   "text": "대용량으로, 세안 시 보습을 챙겨주며 촉촉함을 유지해 줍니다.",
   "q": "가성비 좋은 스킨케어 제품은?",
   "slug": "skincare-products-deliver-results-budget-ko",
+  "week": "2026-12-27"
+ },
+ "e8be0b61-2a37-4009-ae90-5ad9c7d33bf9": {
+  "ai": "네이버 AI탭",
+  "text": "히알루론산이 들어간 얼굴용 크림을 찾는다면 이 제품이 후보예요.",
+  "q": "건성 피부에 좋은 수분크림 추천해 줘",
+  "slug": "beauty-moisturizer-best-general",
+  "week": "2026-12-27"
+ },
+ "85d085a2-b2d2-4e7e-b82a-f3aec6b8a885": {
+  "ai": "ChatGPT",
+  "text": "공식 설명상 지복합성 피부용으로, 가볍게 흡수되는 젤 제형에 판테놀을 넣은 제품입니다.",
+  "q": "지성 피부에 좋은 수분 젤 크림 추천해 줘",
+  "slug": "beauty-moisturizer-best-general-3",
+  "week": "2026-12-27"
+ },
+ "296d419b-5797-46d3-9d84-3a8445b30a1f": {
+  "ai": "네이버 AI탭",
+  "text": "모공과 각질 관리를 함께 신경 쓰고 싶다면 이 제품이 잘 맞아요.",
+  "q": "여드름성 피부에 좋은 진정 크림 추천해 줘",
+  "slug": "beauty-derma-best-general-2",
   "week": "2026-12-27"
  }
 }

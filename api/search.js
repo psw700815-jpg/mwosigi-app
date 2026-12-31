@@ -1,4 +1,4 @@
-// GET /api/search?q=일리  →  GenRank  GET /entities/search?q=일리&language=ko
+// GET /api/search?q=이니  →  GenRank  GET /entities/search?q=이니&language=ko
 // 저장해 둔 이름에 없을 때를 위해 GenRank의 전체 이름에서 바로 찾는다.
 import { genrank, send, query, fail } from './_genrank.js';
 

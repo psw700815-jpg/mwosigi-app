@@ -5,9 +5,9 @@ import { bundles, kindOf } from './bundle.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const view = $('view'), input = $('q'), sheet = $('sheet');
-const MOM = '일리 뭐시기 크림'; // 첫 화면에서 엄마가 부탁한 말
+const MOM = '이니 뭐시기 크림'; // 첫 화면에서 엄마가 부탁한 말
 const EX = ['토리 뭐 세럼', '비풀 녹두 폼', '라로 뭐 시카 밤'];
-const GR = 'https://www.genrank.com/ko-kr', HOME = '뭐시기 찾기 | 일리 뭐시기 크림, 이름이 뭐였더라?';
+const GR = 'https://www.genrank.com/ko-kr', HOME = '뭐시기 찾기 | 이니 뭐시기 크림, 이름이 뭐였더라?';
 let items = [], byId = new Map(), quotes = {}, cats = [], week = '', turn = 0;
 
 // 우리 집 뭐시기 수첩. 이 휴대폰에만 남는다. [{name, q, who, at}]
@@ -82,7 +82,7 @@ function home() {
   if (saved.length) stopShow(); else { startShow(1100); if (!mix) loadMix(); }
 }
 
-/** 헷갈리는 이름 묶음 하나(/m/일리-크림) */
+/** 헷갈리는 이름 묶음 하나(/m/이니-크림) */
 function mixed(g) {
   const my = ++turn, list = g.list.map((x) => ({ ...x }));
   input.value = g.q;
@@ -187,7 +187,7 @@ function results(q, [list, more], top) {
   if (!list.length) {
     const words = clean(q), key = words.join(' ');
     head('none', words.length ? '비슷한 이름이 없어요' : '조금만 더 적어 주세요', words.length ? '엉뚱한 제품을 보여 드리는 대신 솔직하게 말씀드려요.' : '“뭐시기” 말고 기억나는 글자가 필요해요.');
-    view.innerHTML = `<div class="empty"><h2>이렇게 다시 적어 보세요</h2><ul><li>들리는 대로 앞 두 글자: 일리, 토리</li><li>크림, 세럼, 과자처럼 물건의 종류</li><li>영어 이름은 한글로도: 에스트라, 에어팟</li></ul></div>
+    view.innerHTML = `<div class="empty"><h2>이렇게 다시 적어 보세요</h2><ul><li>들리는 대로 앞 두 글자: 이니, 토리</li><li>크림, 세럼, 과자처럼 물건의 종류</li><li>영어 이름은 한글로도: 에스트라, 에어팟</li></ul></div>
     <p id="live" role="status"></p>
     <div class="big">${key ? `<a class="sub" href="${shop(key)}">네이버 쇼핑에서 “${esc(key)}” 찾기</a>` : ''}</div>`;
     return;

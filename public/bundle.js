@@ -10,7 +10,7 @@ export function kindOf(name) {
   return /^[가-힣]+$/.test(last) ? KIND.find((k) => last.endsWith(k)) || last : '';
 }
 
-/** [{slug: '일리-크림', q: '일리 뭐시기 크림', list}] 많이 헷갈리는 순서 */
+/** [{slug: '이니-크림', q: '이니 뭐시기 크림', list}] 많이 헷갈리는 순서 */
 export function bundles(items) {
   const map = new Map();
   for (const it of items) {
@@ -19,6 +19,11 @@ export function bundles(items) {
     const key = `${n.slice(0, 2)}-${kind}`, same = n.replace(/\s/g, '');
     if (!map.has(key)) map.set(key, new Map());
     if (!map.get(key).has(same)) map.get(key).set(same, it); // 띄어쓰기와 용량만 다르면 같은 제품
+  }
+  // 낱말이 모두 다른 이름에 들어 있으면 줄여 부른 이름으로 보고 뺀다: "아토 크림" ⊂ "아토 집중 크림"
+  for (const m of map.values()) for (const [k, it] of m) {
+    const w = tidy(korean(it)).split(/\s+/);
+    if ([...m].some(([o, x]) => o !== k && tidy(korean(x)).split(/\s+/).length > w.length && w.every((t) => o.includes(t)))) m.delete(k);
   }
   return [...map].filter(([, m]) => m.size > 1).map(([slug, m]) => ({
     slug, q: slug.replace('-', ' 뭐시기 '), list: [...m.values()].sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name, 'ko')).slice(0, 8),

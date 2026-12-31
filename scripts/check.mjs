@@ -10,7 +10,7 @@ const PORT = 3999, base = `http://localhost:${PORT}/`;
 const server = spawn('node', ['scripts/dev.mjs'], { cwd: root, env: { ...process.env, PORT, GENRANK_API_KEY: '' }, stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 900));
 const quotes = JSON.parse(readFileSync(`${root}public/data/quotes.json`));
-const Q = encodeURIComponent('일리 뭐시기 크림');
+const Q = encodeURIComponent('이니 뭐시기 크림');
 const ok = (r) => { const u = new URL(r.request().url()); if (u.pathname.endsWith('/search')) return r.fulfill({ json: { live: true, items: [] } });
   const ids = u.searchParams.getAll('c').map((c) => c.split('~')[0]); r.fulfill({ json: { live: true, week: '2026-12-27', quotes: Object.fromEntries(ids.map((i) => [i, quotes[i] ? [quotes[i]] : []])) } }); };
 const code = (c, wait) => (r) => (new URL(r.request().url()).pathname.endsWith('/search') ? ok(r) : r.fulfill({ status: 429, json: { live: false, code: c, wait } }));
@@ -21,8 +21,8 @@ const SCREENS = [
   ['3-send', list, ok, async (p) => { await p.waitForFunction(() => /방금/.test(document.querySelector('#live')?.textContent)); await p.click('[data-ask]'); }],
   ['4-ask', '', ok, async (p) => { await p.goto(base + list); await p.waitForFunction(() => /방금/.test(document.querySelector('#live')?.textContent)); await p.click('[data-ask]'); await p.click('#peek'); }],
   ['5-done', list, ok, async (p) => { await p.waitForSelector('[data-pick="1"]'); await p.click('[data-pick="1"]'); }],
-  ['6-book', '', ok, async (p) => { await p.evaluate(() => localStorage.setItem('book', JSON.stringify([{ name: '일리윤 세라마이드 아토 집중 크림', q: '일리 뭐시기 크림', who: '엄마', at: '12월 31일' }, { name: '비플레인 녹두 약산성 클렌징폼', q: '비풀 녹두 폼', who: '', at: '12월 30일' }]))); await p.reload(); await p.waitForSelector('.mixed'); }],
-  ['7-mixed', `m/${encodeURIComponent('일리-크림')}`, ok, async (p) => p.waitForFunction(() => /방금/.test(document.querySelector('#live')?.textContent))],
+  ['6-book', '', ok, async (p) => { await p.evaluate(() => localStorage.setItem('book', JSON.stringify([{ name: '이니스프리 그린티 판테놀 젤크림', q: '이니 뭐시기 크림', who: '엄마', at: '12월 31일' }, { name: '비플레인 녹두 약산성 클렌징폼', q: '비풀 녹두 폼', who: '', at: '12월 30일' }]))); await p.reload(); await p.waitForSelector('.mixed'); }],
+  ['7-mixed', `m/${encodeURIComponent('이니-크림')}`, ok, async (p) => p.waitForFunction(() => /방금/.test(document.querySelector('#live')?.textContent))],
   ['8-how', '', ok, async (p) => { await p.waitForSelector('body[data-open="3"]'); await p.click('#how'); await p.waitForSelector('.how'); }],
   ['e1-none', `?q=${encodeURIComponent('쿠르릉 뭐시기 빠삐용')}`, ok, async (p) => p.waitForSelector('.empty')],
   ['e2-slow', list, async (r) => { await new Promise((z) => setTimeout(z, 9000)); try { await ok(r); } catch {} }, async (p) => p.waitForSelector('#live.warn', { timeout: 8000 })],

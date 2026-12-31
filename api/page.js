@@ -1,6 +1,6 @@
 // 주소마다 제목, 설명, 그림이 다른 페이지. 첫 화면(index.html)의 틀에 내용을 채워 보낸다.
 //   /a?q=…&ask=<번호>…   부탁한 사람에게 물어보기      /p?pick=<번호>&q=…   답장과 수첩 한 줄
-//   /m/일리-크림          헷갈리는 이름 묶음            /sitemap.xml         검색 엔진에 알릴 주소
+//   /m/이니-크림          헷갈리는 이름 묶음            /sitemap.xml         검색 엔진에 알릴 주소
 import { readFileSync } from 'node:fs';
 import { known, honest, group, groups, week, josa } from '../lib/store.js';
 import { differ } from '../public/pick.js';

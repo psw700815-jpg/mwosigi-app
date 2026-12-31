@@ -25,16 +25,16 @@ for (const [q, want] of [
   ['나랑 사이다', '나랑드 사이다 제로'],
 ]) test(`${q} → ${want}`, () => assert.equal(top(q)[0], want));
 
-test('일리 뭐시기 크림의 후보는 모두 일리윤이다', () => {
-  const r = top('일리 뭐시기 크림');
-  assert.equal(r.length, 3); assert.ok(r.every((n) => n.startsWith('일리윤')), r.join());
+test('이니 뭐시기 크림의 후보는 모두 이니스프리다', () => {
+  const r = top('이니 뭐시기 크림');
+  assert.equal(r.length, 3); assert.ok(r.every((n) => n.startsWith('이니스프리')), r.join());
 });
 for (const q of ['쿠르릉 뭐시기 빠삐용', '뭐시기', '', 'ㅋㅋㅋㅋㅋㅋ', '뽀로로 뭐 헬리콥터 청소기'])
   test(`없는 이름은 못 찾았다고 한다: "${q}"`, () => assert.deepEqual(top(q), []));
 
 test('기억나는 글자의 위치를 표시한다', () => {
-  const r = find('일리 뭐시기 크림', items)[0];
-  assert.equal([...r.name].filter((_, i) => r.marks.has(i)).join(''), '일리크림');
+  const r = find('이니 뭐시기 크림', items)[0];
+  assert.equal([...r.name].filter((_, i) => r.marks.has(i)).join(''), '이니크림');
 });
 
 // 계획서의 100개 시험을 앱의 실제 검색으로 다시 한다.

@@ -38,9 +38,11 @@ async function get(path, params = {}) {
 const old = await load('names.json', { cats: [], items: [] });
 const quotes = await load('quotes.json', {});
 const done = await load('progress.json', {});
-const items = new Map(old.items.map(([id, name, slug, cat, rank, q]) => [id, { id, name, slug, cat: old.cats[cat]?.[0], rank, q }]));
+const items = new Map(old.items.map(([id, name, slug, cat, rank, q, alias]) => [id, { id, name, slug, cat: old.cats[cat]?.[0], rank, q, alias }]));
 const cats = new Map(old.cats);
+const merged = new Set(old.items.flatMap((x) => (x[6] || '').split(' / '))); // 다른 이름의 별칭으로 합쳐 둔 이름은 다시 넣지 않는다
 const put = (e, cat, rank) => {
+  if (!items.has(e.id) && merged.has(e.name)) return;
   const now = items.get(e.id);
   if (!now) items.set(e.id, { id: e.id, name: e.name, slug: e.slug, cat, rank, q: '' });
   else if (!now.rank || rank < now.rank) Object.assign(now, { cat, rank });
@@ -66,13 +68,13 @@ for (const c of list) {
       quotes[id] = { ...best, q: one.question.text, slug: one.question.slug, week: one.week_start };
       if (items.has(id)) items.get(id).q = one.question.slug;
     }
-    for (const e of one.entities || []) if (!items.has(e.id)) { put(e, cat, 0); items.get(e.id).q = one.question.slug; }
+    for (const e of one.entities || []) if (!items.has(e.id)) { put(e, cat, 0); if (items.has(e.id)) items.get(e.id).q = one.question.slug; }
   }
   if (r && !stop) done[c.key] = week;
 }
 
 const keys = [...cats.keys()];
-const rows = [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'ko')).map((x) => [x.id, x.name, x.slug, keys.indexOf(x.cat), x.rank || 0, x.q || '', aliasOf(x.name)]);
+const rows = [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'ko')).map((x) => [x.id, x.name, x.slug, keys.indexOf(x.cat), x.rank || 0, x.q || '', x.alias || aliasOf(x.name)]);
 const keep = Object.fromEntries(Object.entries(quotes).filter(([id]) => items.has(id)));
 const lines = (a) => '[\n' + a.map((r) => JSON.stringify(r)).join(',\n') + '\n]';
 await writeFile(at('names.json'), `{"week":${JSON.stringify(week)},"source":"GenRank.com","cats":${JSON.stringify([...cats])},"items":${lines(rows)}}\n`);

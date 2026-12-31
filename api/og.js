@@ -1,5 +1,5 @@
 // 카카오톡 같은 대화창에 뜨는 그림. 링크마다 후보 이름을 가격표로 그린다.
-// GET /api/og?v=a&i=<번호>&i=…  물어보기   v=p&i=<번호>  답장   v=m&slug=일리-크림  헷갈리는 묶음
+// GET /api/og?v=a&i=<번호>&i=…  물어보기   v=p&i=<번호>  답장   v=m&slug=이니-크림  헷갈리는 묶음
 import { readFileSync } from 'node:fs';
 import { ImageResponse } from '@vercel/og';
 import { known, group, josa } from '../lib/store.js';
