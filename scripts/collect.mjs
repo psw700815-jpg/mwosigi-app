@@ -3,6 +3,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { aliasOf } from '../lib/alias.js';
 import { quotesFrom } from '../lib/quote.js';
+import { choose } from '../public/pick.js';
 
 const BASE = process.env.GENRANK_BASE || 'https://www.genrank.com/api/v2';
 const KEY = process.env.GENRANK_API_KEY;
@@ -61,7 +62,7 @@ for (const c of list) {
   for (const one of many?.results || []) {
     const cat = one.question.categories?.find((k) => cats.has(k)) || c.key;
     for (const [id, found] of Object.entries(quotesFrom(one))) {
-      const best = found.sort((a, b) => a.text.length - b.text.length)[0];
+      const best = choose([found])[0];
       quotes[id] = { ...best, q: one.question.text, slug: one.question.slug, week: one.week_start };
       if (items.has(id)) items.get(id).q = one.question.slug;
     }
