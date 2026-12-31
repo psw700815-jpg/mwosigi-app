@@ -273,7 +273,7 @@ $('how').addEventListener('click', () => {
   $('sheet-b').innerHTML = '<button class="x" type="button" id="close">닫기</button>'; $('close').onclick = () => sheet.close();
   const box = document.createElement('div'); box.className = 'how';
   box.innerHTML = `<p>GenRank.com이 발표한 숫자가 아니라, GenRank.com에 모인 AI 답변 ${mix.answers}편에서 저희가 직접 센 값이에요. (${esc(mix.week)} 측정 주)</p>
-  <ul><li>앞 두 글자가 같은 크림이 둘 이상이면 섞인다고 셌어요.</li><li>용량만 다르거나 줄여 부른 이름은 하나로 셌어요.</li><li>묶음 상품, 선크림과 핸드크림, 브랜드 없는 이름은 뺐어요.</li><li>같은 브랜드 안에서만 세면 ${mix.own}개예요.</li></ul>
+  <ul><li>앞 두 글자가 같은 크림이 둘 이상이면 섞인다고 셌어요.</li><li>용량만 다르거나 줄여 부른 이름은 하나로 셌어요.</li><li>묶음 상품, 선크림과 핸드크림, 브랜드 없는 이름은 뺐어요.</li><li>${mix.own === mix.mixed ? `${mix.mixed}개 모두 같은 브랜드에 크림이 또 있어요.` : `같은 브랜드 안에서만 세면 ${mix.own}개예요.`}</li></ul>
   <p><b>많이 섞이는 이름</b></p><ul class="heads">${mix.heads.slice(0, 7).map(([h, n]) => `<li>${esc(h)} 뭐시기 크림 ${n}개</li>`).join('')}</ul>
   <p><b>센 질문 ${mix.asked.length}개</b></p><div>${mix.asked.map((x) => `<a href="${GR}/q/${encodeURIComponent(x.slug)}">${esc(x.text)}</a>`).join('<br>')}</div>`;
   $('sheet-m').replaceChildren(box);

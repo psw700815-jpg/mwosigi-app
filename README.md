@@ -25,12 +25,13 @@
 
 ## 첫 화면의 숫자를 센 방법
 
-> AI 답변에 나온 크림 **119개 중 62개**는 앞 두 글자만 말하면 다른 크림과 섞여요. 그런데 이름을 조심하라고 알려 준 답은 **30편 중 0편**이에요.
+> 이번 주 AI 답변에 나온 크림 **49개 중 21개**는 앞 두 글자만 말하면 다른 크림과 섞여요. 그런데 이름을 조심하라고 알려 준 답은 **30편 중 0편**이에요.
 
 GenRank.com이 발표한 숫자가 아니라, GenRank.com에 모인 AI 답변에서 **저희가 센 값**입니다. (2026-12-27 측정 주, 질문 5개, 답 30편)
 
 - 센 질문: [가성비 좋은 스킨케어 제품은?](https://www.genrank.com/ko-kr/q/skincare-products-deliver-results-budget-ko), [건성 피부에 좋은 수분크림](https://www.genrank.com/ko-kr/q/beauty-moisturizer-best-general), [지성 피부에 좋은 수분 젤 크림](https://www.genrank.com/ko-kr/q/beauty-moisturizer-best-general-3), [겨울에 쓰기 좋은 고보습 크림](https://www.genrank.com/ko-kr/q/beauty-moisturizer-best-general-4), [여드름성 피부에 좋은 진정 크림](https://www.genrank.com/ko-kr/q/beauty-derma-best-general-2)
-- 앞 두 글자가 같은 크림이 둘 이상이면 섞인다고 셌습니다. 같은 브랜드 안에서만 세면 46개입니다.
+- 앞 두 글자가 같은 크림이 둘 이상이면 섞인다고 셌습니다. 21개 모두 같은 브랜드에 크림이 또 있습니다.
+- 그 주 답변 글에 나온 이름만 셉니다. API의 `results[].entities`에는 최근 4주 동안 나온 이름이 모두 들어 있어서(같은 방법으로 세면 119개 중 62개) 쓰지 않고, `responses[].entities`를 씁니다.
 - 숫자가 부풀지 않게, 용량만 다르거나 줄여 부른 이름은 하나로 합쳤습니다. 묶음 상품, 선크림과 핸드크림, 브랜드 없는 이름은 뺐습니다. 이름만 보고 합치므로 몇 개는 틀릴 수 있습니다.
 - "0편"은 답변 30편에서 이름, 비슷, 헷갈림, 구분, 확인 같은 말이 든 줄 33개를 뽑아 모두 읽고 확인했습니다. 가격과 성분을 확인하라는 말만 있었습니다.
 - 규칙은 [`lib/mix.js`](lib/mix.js), 어떤 이름을 셌는지는 [`/api/mix`](https://mwosigi.vercel.app/api/mix)에서 볼 수 있습니다. GenRank에 새 주의 답이 올라오면 숫자가 저절로 바뀌고, 다시 읽어 확인하기 전까지 "0편" 문장은 숨깁니다.
