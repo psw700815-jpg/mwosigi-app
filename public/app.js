@@ -87,6 +87,7 @@ function mixed(g) {
   const my = ++turn, list = g.list.map((x) => ({ ...x }));
   input.value = g.q;
   results(g.q, [list, []], [`“${g.q}”`, `이렇게 부탁하면 ${list.length}개가 헷갈려요.${YELLOW(list)}`]);
+  document.title = `${g.q}, 이름이 뭐였더라? ${list.length}개가 헷갈려요 | 뭐시기 찾기`; // api/page.js와 같다
   say('wait'); explain(list.slice(0, 5), my);
 }
 
