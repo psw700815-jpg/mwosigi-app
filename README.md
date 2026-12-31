@@ -23,6 +23,20 @@
 5. **우리 집 뭐시기 수첩.** 찾은 이름을 "엄마 거"처럼 적어 두면, 다음에 열 때 수첩부터 나옵니다. 한 줄씩 가족에게 보낼 수도 있습니다. 수첩은 그 휴대폰에만 남습니다.
 6. **못 찾으면 못 찾았다고 말하기.** 많이 다른 이름은 보여 주지 않고 쇼핑 검색으로 연결합니다.
 
+## 첫 화면의 숫자를 센 방법
+
+> AI 답변에 나온 크림 **119개 중 62개**는 앞 두 글자만 말하면 다른 크림과 섞여요. 그런데 이름을 조심하라고 알려 준 답은 **30편 중 0편**이에요.
+
+GenRank.com이 발표한 숫자가 아니라, GenRank.com에 모인 AI 답변에서 **저희가 센 값**입니다. (2026-12-27 측정 주, 질문 5개, 답 30편)
+
+- 센 질문: [가성비 좋은 스킨케어 제품은?](https://www.genrank.com/ko-kr/q/skincare-products-deliver-results-budget-ko), [건성 피부에 좋은 수분크림](https://www.genrank.com/ko-kr/q/beauty-moisturizer-best-general), [지성 피부에 좋은 수분 젤 크림](https://www.genrank.com/ko-kr/q/beauty-moisturizer-best-general-3), [겨울에 쓰기 좋은 고보습 크림](https://www.genrank.com/ko-kr/q/beauty-moisturizer-best-general-4), [여드름성 피부에 좋은 진정 크림](https://www.genrank.com/ko-kr/q/beauty-derma-best-general-2)
+- 앞 두 글자가 같은 크림이 둘 이상이면 섞인다고 셌습니다. 같은 브랜드 안에서만 세면 46개입니다.
+- 숫자가 부풀지 않게, 용량만 다르거나 줄여 부른 이름은 하나로 합쳤습니다. 묶음 상품, 선크림과 핸드크림, 브랜드 없는 이름은 뺐습니다. 이름만 보고 합치므로 몇 개는 틀릴 수 있습니다.
+- "0편"은 답변 30편에서 이름, 비슷, 헷갈림, 구분, 확인 같은 말이 든 줄 33개를 뽑아 모두 읽고 확인했습니다. 가격과 성분을 확인하라는 말만 있었습니다.
+- 규칙은 [`lib/mix.js`](lib/mix.js), 어떤 이름을 셌는지는 [`/api/mix`](https://mwosigi.vercel.app/api/mix)에서 볼 수 있습니다. GenRank에 새 주의 답이 올라오면 숫자가 저절로 바뀌고, 다시 읽어 확인하기 전까지 "0편" 문장은 숨깁니다.
+
+![세는 방법을 보여 주는 화면](docs/8-how.png)
+
 ## 주소와 공유 그림
 
 링크를 카카오톡으로 보내면 후보 이름이 그림으로 보입니다. 주소마다 제목, 설명, 그림이 다릅니다.
@@ -50,6 +64,7 @@
 | --- | --- | --- | --- |
 | 이름을 찾을 때 | `/api/search` | `GET /entities/search` | [`api/search.js`](api/search.js) |
 | 후보를 보여 줄 때 | `/api/explain` | `GET /categories/{key}/questions`, `GET /questions/results` | [`api/explain.js`](api/explain.js) |
+| 첫 화면을 열 때 | `/api/mix` | `GET /questions/results` (하루 한 번만 부르고 저장해 둔 값을 씀) | [`api/mix.js`](api/mix.js) |
 | 하루 한 번 이름을 모을 때 | GitHub Actions | `GET /categories`, `/runs`, `/categories/{key}/rankings`, `/categories/{key}/questions`, `/questions/results` | [`scripts/collect.mjs`](scripts/collect.mjs) |
 
 - API 키는 서버의 환경 변수 `GENRANK_API_KEY`에만 있습니다. 화면과 저장소에는 없습니다.
@@ -75,7 +90,7 @@
 
 ## 휴대폰에서 확인한 것
 
-2026-12-31에 위의 화면 11개를 여섯 크기(320×568, 360×740, 390×844, 430×932, 768×1024, 1280×800)와 글자 150%(320×568, 390×844)에서 쟀습니다. `node scripts/check.mjs`로 다시 잴 수 있습니다.
+2027-01-01에 위의 화면 12개를 여섯 크기(320×568, 360×740, 390×844, 430×932, 768×1024, 1280×800)와 글자 150%(320×568, 390×844)에서 쟀습니다. `node scripts/check.mjs`로 다시 잴 수 있습니다.
 
 | 확인한 것 | 결과 |
 | --- | --- |

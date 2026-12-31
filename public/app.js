@@ -79,7 +79,7 @@ function home() {
   view.innerHTML = `${saved.length ? `<section class="book"><h2>우리 집 뭐시기 수첩</h2><ul>${saved.map((e, i) => `<li><button class="line" type="button" data-open="${i}">${whose(e) || e.at ? `<small>${esc([whose(e), e.at].filter(Boolean).join(' · '))}</small>` : ''}<b>${esc(e.name)}</b></button><button class="x" type="button" data-give="${i}">보내기</button><button class="x" type="button" data-del="${i}" aria-label="${esc(e.name)} 지우기">지우기</button></li>`).join('')}</ul></section>` : ''}
   <h2>이렇게 적어도 찾아요</h2><div class="chips">${EX.map((x) => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   ${groups.length ? `<section class="mixed"><h2>자주 헷갈리는 이름</h2><ul>${groups.map((g) => `<li><a href="${ROOT}m/${encodeURIComponent(g.slug)}">${esc(g.q)}<span>${g.list.length}개</span></a></li>`).join('')}</ul></section>` : ''}`;
-  if (saved.length) stopShow(); else startShow(1100);
+  if (saved.length) stopShow(); else { startShow(1100); if (!mix) loadMix(); }
 }
 
 /** 헷갈리는 이름 묶음 하나(/m/일리-크림) */
@@ -252,6 +252,32 @@ function sendAsk() {
   open('이렇게 보낼게요', `이 중에 어떤 거야?\n${list.map((x, i) => `${i + 1}. ${x.name}`).join('\n')}\n\n눌러서 골라 줘`, link('a', p), '<button class="sub" type="button" id="peek">받는 사람 화면 보기</button>');
   $('peek').onclick = () => { sheet.close(); ask(q, list); };
 }
+
+/* ---------- 첫 화면의 숫자 ---------- */
+let mix;
+function showMix(m) {
+  mix = m;
+  const [, mo, d] = m.week.split('-').map(Number);
+  $('c-total').textContent = m.total; $('c-mixed').textContent = m.mixed; $('c-week').textContent = `${mo}월 ${d}일`;
+  $('c-warn').hidden = m.warned !== 0; // 답변을 직접 읽어 확인한 주에만 보여 준다
+}
+/** 저장해 둔 값을 먼저 보여 주고, GenRank에 새 주의 답이 있으면 바꾼다. */
+async function loadMix() {
+  try { showMix(await (await fetch(`${ROOT}data/mix.json`)).json()); } catch { return; }
+  const now = await api('mix');
+  if (now.live && now.week > mix.week && now.asked?.length === mix.asked.length && now.answers >= 20) showMix({ ...now, heads: now.groups.map((g) => [g.head, g.names.length]) });
+}
+$('how').addEventListener('click', () => {
+  if (!mix) return;
+  open('이렇게 셌어요', '', '', '');
+  $('sheet-b').innerHTML = '<button class="x" type="button" id="close">닫기</button>'; $('close').onclick = () => sheet.close();
+  const box = document.createElement('div'); box.className = 'how';
+  box.innerHTML = `<p>GenRank.com이 발표한 숫자가 아니라, GenRank.com에 모인 AI 답변 ${mix.answers}편에서 저희가 직접 센 값이에요. (${esc(mix.week)} 측정 주)</p>
+  <ul><li>앞 두 글자가 같은 크림이 둘 이상이면 섞인다고 셌어요.</li><li>용량만 다르거나 줄여 부른 이름은 하나로 셌어요.</li><li>묶음 상품, 선크림과 핸드크림, 브랜드 없는 이름은 뺐어요.</li><li>같은 브랜드 안에서만 세면 ${mix.own}개예요.</li></ul>
+  <p><b>많이 섞이는 이름</b></p><ul class="heads">${mix.heads.slice(0, 7).map(([h, n]) => `<li>${esc(h)} 뭐시기 크림 ${n}개</li>`).join('')}</ul>
+  <p><b>센 질문 ${mix.asked.length}개</b></p><div>${mix.asked.map((x) => `<a href="${GR}/q/${encodeURIComponent(x.slug)}">${esc(x.text)}</a>`).join('<br>')}</div>`;
+  $('sheet-m').replaceChildren(box);
+});
 
 /* ---------- 연결 ---------- */
 async function api(path) {

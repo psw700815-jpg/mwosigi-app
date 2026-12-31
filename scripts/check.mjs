@@ -23,6 +23,7 @@ const SCREENS = [
   ['5-done', list, ok, async (p) => { await p.waitForSelector('[data-pick="1"]'); await p.click('[data-pick="1"]'); }],
   ['6-book', '', ok, async (p) => { await p.evaluate(() => localStorage.setItem('book', JSON.stringify([{ name: '일리윤 세라마이드 아토 집중 크림', q: '일리 뭐시기 크림', who: '엄마', at: '12월 31일' }, { name: '비플레인 녹두 약산성 클렌징폼', q: '비풀 녹두 폼', who: '', at: '12월 30일' }]))); await p.reload(); await p.waitForSelector('.mixed'); }],
   ['7-mixed', `m/${encodeURIComponent('일리-크림')}`, ok, async (p) => p.waitForFunction(() => /방금/.test(document.querySelector('#live')?.textContent))],
+  ['8-how', '', ok, async (p) => { await p.waitForSelector('body[data-open="3"]'); await p.click('#how'); await p.waitForSelector('.how'); }],
   ['e1-none', `?q=${encodeURIComponent('쿠르릉 뭐시기 빠삐용')}`, ok, async (p) => p.waitForSelector('.empty')],
   ['e2-slow', list, async (r) => { await new Promise((z) => setTimeout(z, 9000)); try { await ok(r); } catch {} }, async (p) => p.waitForSelector('#live.warn', { timeout: 8000 })],
   ['e3-offline', list, (r) => r.abort(), async (p) => p.waitForSelector('#live.warn')],
@@ -45,7 +46,9 @@ function measure() {
   return { over: document.documentElement.scrollWidth > innerWidth, tap: taps.sort((a, b) => a[0] - b[0])[0], low, cut };
 }
 const browser = await chromium.launch();
-const rows = await Promise.all(SCREENS.map(async ([name, path, api, ready]) => {
+const only = process.env.ONLY?.split(','); // ONLY=1-home,8-how 처럼 몇 화면만 잴 때
+const todo = SCREENS.filter(([n]) => !only || only.includes(n)), rows = [];
+const run = async ([name, path, api, ready]) => {
   const bad = []; let tap = [999, ''], low = [99, ''];
   await Promise.all([...SIZES.map((z) => [...z, 1]), [320, 568, 1.5], [390, 844, 1.5]].map(async ([w, h, big]) => {
     const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w === 390 ? 2 : 1 });
@@ -62,7 +65,8 @@ const rows = await Promise.all(SCREENS.map(async ([name, path, api, ready]) => {
     await c.close();
   }));
   return { name, tap, low, bad };
-}));
+};
+for (let i = 0; i < todo.length; i += 5) rows.push(...await Promise.all(todo.slice(i, i + 5).map(run))); // 한꺼번에 돌리면 느려서 시간이 넘는다
 await browser.close(); server.kill();
 for (const r of rows) console.log(`${r.name} | 가장 작은 누르는 곳 ${r.tap[0]}px (${r.tap[1]}) | 가장 낮은 대비 ${r.low[0]} (${r.low[1]}) | ${r.bad.length ? r.bad.join(' / ') : '넘침·잘림 없음'}`);
 process.exitCode = rows.some((r) => r.bad.length || r.tap[0] < 44 || r.low[0] < 4.5) ? 1 : 0;

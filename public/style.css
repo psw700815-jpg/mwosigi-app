@@ -30,10 +30,14 @@ h1{font:clamp(2.375rem,9vw,3.75rem)/1.12 var(--tag);margin-top:6px}
 #three span{opacity:0;transition:opacity .25s .12s}
 #same{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:#fff;font-size:1rem;opacity:0;transition:opacity .3s .1s}
 #same b{color:var(--y);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.count{max-width:640px;margin:0 auto 14px;color:#fff;border-top:1px solid #fff4;padding-top:12px}
+.count p{font:1.25rem/1.5 var(--tag)}.count b{color:var(--y);font-weight:400}
+#how{border:0;background:none;color:#fff;padding:0;min-height:44px;text-align:left;font-size:0.9375rem}#how b{text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.msg:has(.how){max-height:none;padding:0;background:none;white-space:normal}.how{display:grid;gap:12px;margin-top:10px}.how ul{padding-left:1.2em;list-style:disc}.how li{padding:2px 0}.how a{display:inline-block;padding:10px 0;min-height:44px}.how .heads{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px}
 body[data-open] .shelf{opacity:0;transform:translateY(12px)}
 body[data-open="1"] .jars svg:nth-child(-n+1),body[data-open="2"] .jars svg:nth-child(-n+2),body[data-open="3"] .jars svg{transform:none}
 body[data-open="1"] #three li:nth-child(-n+1) span,body[data-open="2"] #three li:nth-child(-n+2) span,body[data-open="3"] #three span,body[data-open="3"] #same{opacity:1}
-body[data-book] :is(.talk,.stage,.same){display:none}body[data-book] .aisle .in{padding-bottom:14px}body[data-book] h1{font-size:clamp(1.75rem,7vw,2.625rem)}
+body[data-book] :is(.talk,.stage,.same,.count){display:none}body[data-book] .aisle .in{padding-bottom:14px}body[data-book] h1{font-size:clamp(1.75rem,7vw,2.625rem)}
 body[data-view=home]:not([data-book]) :is(h1,#lead){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rail{background:linear-gradient(#4a4a4a,#2b2b2b);padding:14px 20px 16px;box-shadow:0 6px 0 #0002}
 .find{max-width:640px;margin:auto;background:#fff;border-radius:6px;padding:10px 12px 12px 18px;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
@@ -42,7 +46,7 @@ body[data-view=home]:not([data-book]) :is(h1,#lead){position:absolute;width:1px;
 .find:has(input:focus){outline:4px solid var(--red);outline-offset:0}
 .find input::placeholder{color:#6e6e6e}.find input::-webkit-search-cancel-button{display:none}
 .find button,.go{border:0;background:var(--red);color:#fff;font-weight:700;border-radius:6px;min-height:52px;padding:0 24px;font-size:1.125rem}
-body:not([data-view=home]) :is(.talk,.stage,.same){display:none}
+body:not([data-view=home]) :is(.talk,.stage,.same,.count){display:none}
 body[data-view=list]:not([data-edit]) .aisle .in{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;text-align:left}body[data-view=list] .logo{justify-self:start}body[data-view=list] .again{display:block;grid-area:1/2}body[data-view=list] :is(h1,#lead){grid-column:1/-1}
 body[data-view=list][data-edit] .again,body[data-view=list]:not([data-edit]) .rail{display:none}
 body:not([data-view=home]) h1{font-size:clamp(1.875rem,7.4vw,2.625rem)}
@@ -96,7 +100,7 @@ cite{font-style:normal;font-size:0.9062rem;color:var(--mute);white-space:nowrap}
 .found .name{font-size:clamp(2.25rem,10.5vw,3.875rem);line-height:1.18}
 
 footer{background:#f1f1f1;font-size:0.9062rem;line-height:1.6;color:#444;padding-block:22px 30px}footer p+p{margin-top:8px}footer a{display:inline-flex;align-items:center;min-height:44px}
-dialog{border:0;border-radius:10px;padding:22px 20px 20px;width:min(440px,calc(100vw - 32px));color:var(--ink)}
+dialog{max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:10px;padding:22px 20px 20px;width:min(440px,calc(100vw - 32px));color:var(--ink)}
 dialog::backdrop{background:#000a}
 .msg{white-space:pre-line;background:#fff6c8;border-radius:6px;padding:14px 16px;margin-top:12px;font-size:1.0312rem;overflow-wrap:anywhere;max-height:46vh;overflow:auto}
 .note{font-size:0.9375rem;color:var(--mute);min-height:1.6em;margin-top:8px}
