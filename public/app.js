@@ -79,7 +79,14 @@ async function search(q) {
   }
   if (!list.length) return results(q, list, '');
   // 2) 후보가 나온 AI 답변을 GenRank에서 가져온다.
-  const live = await api(`explain?${list.map((x) => `c=${encodeURIComponent([x.id, x.cat, x.q].join('~'))}`).join('&')}`);
+  const path = `explain?${list.map((x) => `c=${encodeURIComponent([x.id, x.cat, x.q].join('~'))}`).join('&')}`;
+  let live = await api(path);
+  if (live?.code === 'RATE_LIMITED' && my === turn) { // 1분 한도에 걸리면 잠시 뒤 한 번만 더 물어본다.
+    say('이번 주 답변을 기다리고 있어요. 이름은 먼저 고르셔도 돼요.');
+    await new Promise((r) => setTimeout(r, Math.min(live.wait || 15, 40) * 1000));
+    if (my !== turn) return;
+    live = await api(path);
+  }
   if (my !== turn) return;
   if (live?.live) {
     list.forEach((it, i) => {

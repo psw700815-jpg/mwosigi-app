@@ -36,4 +36,4 @@ export function send(res, status, body, seconds = 0) {
   res.end(JSON.stringify(body));
 }
 export const query = (req) => new URL(req.url, 'http://x').searchParams;
-export const fail = (res, e) => send(res, e.status === 429 ? 429 : e.status === 503 ? 503 : 502, { live: false, code: e.code || 'ERROR' });
+export const fail = (res, e) => send(res, e.status === 429 ? 429 : e.status === 503 ? 503 : 502, { live: false, code: e.code || 'ERROR', ...(e.wait ? { wait: e.wait } : {}) });

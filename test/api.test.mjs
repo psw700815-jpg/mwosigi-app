@@ -39,7 +39,7 @@ test('이상한 요청은 GenRank를 부르지 않고 거절한다', async () =>
 });
 test('한도에 걸리면 429와 이유를 알려 주고, 받아 둔 답은 계속 쓴다', async () => {
   mode = '429';
-  assert.deepEqual(await call(search, '/api/search?q=' + encodeURIComponent('다라')), [429, { live: false, code: 'RATE_LIMITED' }]);
+  assert.deepEqual(await call(search, '/api/search?q=' + encodeURIComponent('다라')), [429, { live: false, code: 'RATE_LIMITED', wait: 7 }]);
   assert.equal((await call(search, '/api/search?q=' + encodeURIComponent('가나')))[0], 200);
 });
 test('키가 없으면 503', async () => { delete process.env.GENRANK_API_KEY; assert.equal((await call(search, '/api/search?q=' + encodeURIComponent('마바')))[0], 503); });
