@@ -21,7 +21,8 @@ async function get(path, params = {}) {
     const perMin = Number(res.headers.get('x-ratelimit-limit'));
     if (perMin > 0 && !process.env.GAP_MS) gap = Math.ceil(61000 / perMin);
     const left = res.headers.get('x-quota-remaining');
-    if (left !== null && Number(left) <= 5) stop = '오늘 한도를 거의 다 썼어요';
+    const keep = Math.max(40, (Number(res.headers.get('x-quota-limit')) || 0) * 0.4); // 사이트가 쓸 몫은 남긴다.
+    if (left !== null && Number(left) <= keep) stop = '사이트가 쓸 한도를 남기고 멈췄어요';
     const body = await res.json().catch(() => ({}));
     if (res.ok) return body;
     if (res.status === 429 && body.code !== 'QUOTA_EXCEEDED') { await wait(Math.min(90, body.retry_after_seconds || 20) * 1000); continue; }

@@ -10,7 +10,7 @@ const fake = http.createServer((q, s) => {
   const out = (c, b) => { s.writeHead(c, { 'content-type': 'application/json' }); s.end(JSON.stringify(b)); };
   if (mode === '429') return out(429, { code: 'RATE_LIMITED', retry_after_seconds: 7 });
   if (u.pathname === '/entities/search') return out(200, { entities: [
-    { id: id(1), name: '가나 크림', slug: '가나-크림', aliases: ['GANA'], categories: [{ key: 'products-beauty', name_ko: '뷰티' }] },
+    { id: id(1), name: '가나 크림', slug: '가나-크림', aliases: ['GANA', '가나 크림', '가나 보습 크림'], categories: [{ key: 'products-beauty', name_ko: '뷰티' }] },
     { id: id(2), name: '가나 치과', slug: '가나-치과', categories: [{ key: 'services-health', name_ko: '의료' }] }] });
   if (u.pathname.endsWith('/questions')) return out(200, { questions: [{ slug: 'cream-ko' }] });
   if (u.pathname === '/questions/results') return out(200, { results: [{ question: { slug: 'cream-ko', text: '크림 추천해 줘' }, week_start: '2026-12-27',
@@ -27,6 +27,7 @@ const call = async (fn, url) => { const res = { headers: {}, setHeader(k, v) { t
 test('이름 검색은 제품만 돌려준다', async () => {
   const [s, b] = await call(search, '/api/search?q=' + encodeURIComponent('가나'));
   assert.equal(s, 200); assert.deepEqual(b.items.map((x) => x.name), ['가나 크림']);
+  assert.equal(b.items[0].alias, '가나 보습 크림 / GANA'); // 이름과 같은 별칭은 빼고 한글을 앞에
 });
 test('질문을 몰라도 분야에서 찾아 설명을 가져온다', async () => {
   const [s, b] = await call(explain, `/api/explain?c=${id(1)}~products-beauty~`);

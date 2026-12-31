@@ -63,7 +63,7 @@ function within(q, t, head) {
 }
 
 /** 이름 목록을 미리 풀어 둔다. items: [{name, alias?}] */
-export const prepare = (items) => items.map((it) => ({ ...it, forms: [it.name, ...(it.alias ? [it.alias] : [])].map(split) }));
+export const prepare = (items) => items.map((it) => ({ ...it, forms: [it.name, ...(it.alias ? it.alias.split(' / ') : [])].map(split) }));
 
 export const LIMIT = 0.3; // 이보다 많이 틀리면 '못 찾음'
 

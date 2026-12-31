@@ -18,6 +18,9 @@ const mine = {
 /* ---------- 그리기 ---------- */
 function head(v, title, lead) { document.body.dataset.view = v; $('title').textContent = title; $('lead').textContent = lead; }
 
+/** 영어 이름일 때만 한글 이름을 작게 덧붙인다. */
+const koName = (it) => (/[A-Za-z]{3}/.test(it.name) && (it.alias || '').split(' / ').find((a) => /[가-힣]/.test(a) && a !== it.name)) || '';
+
 function nameHtml(it, marks) {
   let n = 0;
   const parts = [...it.name].map((c, i) => [c, marks?.has(i)]);
@@ -27,7 +30,7 @@ function nameHtml(it, marks) {
     if (c === ' ') { flush(); html += ' '; } else word += on ? `<mark>${esc(c)}</mark>` : marks?.size ? `<i style="--n:${n++}">${esc(c)}</i>` : esc(c);
   }
   flush();
-  return html.replaceAll('</mark><mark>', '') + (it.alias ? `<small>${esc(it.alias.split(' / ')[0])}</small>` : '');
+  return html.replaceAll('</mark><mark>', '') + (koName(it) ? `<small>${esc(koName(it))}</small>` : '');
 }
 
 function quoteHtml(it) {
@@ -51,9 +54,14 @@ function home() {
   <div class="how"><p><b>기억나는 만큼 적기</b>“뭐시기”가 섞여도, 맞춤법이 틀려도 괜찮아요.</p><p><b>비슷한 이름 3개 보기</b>AI가 그 제품을 뭐라고 했는지도 한 줄로 보여 드려요.</p><p><b>맞는지 물어보기</b>부탁한 사람에게 보내면 눌러서 골라 줘요.</p></div>`;
 }
 
+let ready = false, waiting = '';
 async function search(q) {
   const my = ++turn;
   input.value = q;
+  if (!ready) { // 이름 목록이 오기 전에 눌렀으면, 온 다음에 한 번만 찾는다.
+    waiting = q; head('list', '찾고 있어요', '이름 목록을 불러오고 있어요.'); view.innerHTML = '';
+    return;
+  }
   const words = clean(q);
   let list = find(q, items).map((x) => ({ ...x }));
   results(q, list, words.length ? '이번 주 답변을 확인하고 있어요.' : '');
@@ -190,7 +198,8 @@ try {
   items = prepare(n.items.map(([id, name, slug, c, rank, qs, alias]) => ({ id, name, slug, cat: cats[c]?.[0] || '', catName: cats[c]?.[1] || '', rank, q: qs, alias, quote: quotes[id] })));
   byId = new Map(items.map((x) => [x.id, x]));
   $('week').textContent = `· 제품 이름 ${items.length.toLocaleString()}개 · ${week} 측정 주`;
-  route();
+  ready = true;
+  if (waiting) search(waiting); else route();
 } catch (e) {
   console.error(e);
   view.innerHTML = '<div class="empty"><h2>이름 목록을 불러오지 못했어요</h2><p>인터넷 연결을 확인하고 새로 고침해 주세요.</p></div>';
