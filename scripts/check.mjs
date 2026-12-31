@@ -21,6 +21,8 @@ const SCREENS = [
   ['3-send', list, ok, async (p) => { await p.waitForFunction(() => /방금/.test(document.querySelector('#live')?.textContent)); await p.click('[data-ask]'); }],
   ['4-ask', '', ok, async (p) => { await p.goto(base + list); await p.waitForFunction(() => /방금/.test(document.querySelector('#live')?.textContent)); await p.click('[data-ask]'); await p.click('#peek'); }],
   ['5-done', list, ok, async (p) => { await p.waitForSelector('[data-pick="1"]'); await p.click('[data-pick="1"]'); }],
+  ['6-book', '', ok, async (p) => { await p.evaluate(() => localStorage.setItem('book', JSON.stringify([{ name: '일리윤 세라마이드 아토 집중 크림', q: '일리 뭐시기 크림', who: '엄마', at: '12월 31일' }, { name: '비플레인 녹두 약산성 클렌징폼', q: '비풀 녹두 폼', who: '', at: '12월 30일' }]))); await p.reload(); await p.waitForSelector('.mixed'); }],
+  ['7-mixed', `m/${encodeURIComponent('일리-크림')}`, ok, async (p) => p.waitForFunction(() => /방금/.test(document.querySelector('#live')?.textContent))],
   ['e1-none', `?q=${encodeURIComponent('쿠르릉 뭐시기 빠삐용')}`, ok, async (p) => p.waitForSelector('.empty')],
   ['e2-slow', list, async (r) => { await new Promise((z) => setTimeout(z, 9000)); try { await ok(r); } catch {} }, async (p) => p.waitForSelector('#live.warn', { timeout: 8000 })],
   ['e3-offline', list, (r) => r.abort(), async (p) => p.waitForSelector('#live.warn')],
@@ -37,7 +39,7 @@ function measure() {
   const back = (e) => { for (; e; e = e.parentElement) { const c = getComputedStyle(e); if (e.classList.contains('rail')) return [74, 74, 74]; const b = rgb(c.backgroundColor); if (b.length === 3 || b[3] > 0.9) return b; } return [255, 255, 255]; };
   let low = [99, ''];
   const walk = document.createTreeWalker(top === document ? document.body : top, NodeFilter.SHOW_TEXT);
-  for (let n; (n = walk.nextNode());) { const e = n.parentElement; if (!n.data.trim() || !seen(e) || e.closest('script,noscript,svg,h1') && document.body.dataset.view === 'home') continue;
+  for (let n; (n = walk.nextNode());) { const e = n.parentElement; if (!n.data.trim() || !seen(e) || (e.closest('script,noscript,svg') || (e.closest('h1') && getComputedStyle(e).clipPath !== 'none'))) continue;
     const a = lum(rgb(getComputedStyle(e).color)), b = lum(back(e)), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); if (k < low[0]) low = [Math.round(k * 10) / 10, n.data.trim().slice(0, 18)]; }
   const cut = [...top.querySelectorAll('button,a.sub')].filter(seen).filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.textContent.trim().slice(0, 18));
   return { over: document.documentElement.scrollWidth > innerWidth, tap: taps.sort((a, b) => a[0] - b[0])[0], low, cut };

@@ -1,26 +1,39 @@
 import { find, prepare, clean } from './match.js';
 import { differ, choose } from './pick.js';
+import { bundles, kindOf } from './bundle.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const view = $('view'), input = $('q'), sheet = $('sheet');
 const MOM = '일리 뭐시기 크림'; // 첫 화면에서 엄마가 부탁한 말
 const EX = ['토리 뭐 세럼', '비풀 녹두 폼', '라로 뭐 시카 밤'];
-const GR = 'https://www.genrank.com/ko-kr';
+const GR = 'https://www.genrank.com/ko-kr', HOME = '뭐시기 찾기 | 일리 뭐시기 크림, 이름이 뭐였더라?';
 let items = [], byId = new Map(), quotes = {}, cats = [], week = '', turn = 0;
 
-// 이 휴대폰에만 남는 '내가 찾은 이름'
-const mine = {
-  get() { try { return JSON.parse(localStorage.getItem('found') || '[]'); } catch { return []; } },
-  set(a) { try { localStorage.setItem('found', JSON.stringify(a.slice(0, 12))); } catch {} },
-  add(name) { this.set([name, ...this.get().filter((x) => x !== name)]); },
-  del(name) { this.set(this.get().filter((x) => x !== name)); },
+// 우리 집 뭐시기 수첩. 이 휴대폰에만 남는다. [{name, q, who, at}]
+const book = {
+  get() {
+    try {
+      const b = localStorage.getItem('book');
+      return b ? JSON.parse(b) : JSON.parse(localStorage.getItem('found') || '[]').map((name) => ({ name })); // 예전에 찾은 이름도 옮겨 온다
+    } catch { return []; }
+  },
+  set(a) { try { localStorage.setItem('book', JSON.stringify(a.slice(0, 30))); return true; } catch { return false; } },
+  add(e) { return this.set([e, ...this.get().filter((x) => x.name !== e.name)]); },
+  del(name) { this.set(this.get().filter((x) => x.name !== name)); },
+  has(name) { return this.get().find((x) => x.name === name); },
 };
+const WHO = [['엄마', '엄마 거'], ['아빠', '아빠 거'], ['우리 집', '우리 집 거'], ['', '내 거']];
+const josa = (t, a, b) => { const c = t.trim().charCodeAt(t.trim().length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? a : b; };
+const whose = (e) => (e.q ? `${e.who ? `${e.who === '우리 집' ? '우리 집' : `${e.who}의`} ` : ''}“${e.q}”` : e.who ? `${e.who} 거` : '');
+const today = () => { const d = new Date(); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 
 /* ---------- 그리기 ---------- */
 function head(v, title, lead) {
   document.body.dataset.view = v; delete document.body.dataset.edit;
   $('title').textContent = title; $('lead').textContent = lead;
+  delete document.body.dataset.book;
+  document.title = v === 'home' ? HOME : `${title} | 뭐시기 찾기`;
   if (v !== 'home') stopShow();
 }
 
@@ -55,11 +68,26 @@ const YELLOW = (list) => (differ(list.map((x) => x.name)).some((m) => m.size) ? 
 
 /* ---------- 화면 ---------- */
 function home() {
+  const saved = book.get(), groups = bundles(items).slice(0, 6);
   head('home', '뭐시기 찾기: 기억나는 만큼만 적으면 진짜 제품 이름을 찾아 드려요', '');
-  const saved = mine.get();
-  view.innerHTML = `<h2>이렇게 적어도 찾아요</h2><div class="chips">${EX.map((x) => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-  ${saved.length ? `<section class="mine"><h2>내가 찾은 이름</h2><ul>${saved.map((n) => `<li><button type="button" data-open="${esc(n)}">${esc(n)}</button><button class="x" type="button" data-del="${esc(n)}" aria-label="${esc(n)} 지우기">지우기</button></li>`).join('')}</ul></section>` : ''}`;
-  startShow(1100);
+  if (saved.length) { // 수첩이 있으면 수첩부터 보여 준다.
+    const [e] = saved, words = clean(e.q || ''), kind = words.length && e.name.endsWith(words.at(-1)) ? words.at(-1) : kindOf(e.name) || e.name;
+    document.body.dataset.book = '';
+    $('title').textContent = `${e.who ? `${e.who} ` : ''}${kind.length > 12 ? '그거' : kind} 또 사러 오셨어요?`;
+    $('lead').textContent = '수첩에서 골라 매장에서 보여 주세요.';
+  }
+  view.innerHTML = `${saved.length ? `<section class="book"><h2>우리 집 뭐시기 수첩</h2><ul>${saved.map((e, i) => `<li><button class="line" type="button" data-open="${i}">${whose(e) || e.at ? `<small>${esc([whose(e), e.at].filter(Boolean).join(' · '))}</small>` : ''}<b>${esc(e.name)}</b></button><button class="x" type="button" data-give="${i}">보내기</button><button class="x" type="button" data-del="${i}" aria-label="${esc(e.name)} 지우기">지우기</button></li>`).join('')}</ul></section>` : ''}
+  <h2>이렇게 적어도 찾아요</h2><div class="chips">${EX.map((x) => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  ${groups.length ? `<section class="mixed"><h2>자주 헷갈리는 이름</h2><ul>${groups.map((g) => `<li><a href="${ROOT}m/${encodeURIComponent(g.slug)}">${esc(g.q)}<span>${g.list.length}개</span></a></li>`).join('')}</ul></section>` : ''}`;
+  if (saved.length) stopShow(); else startShow(1100);
+}
+
+/** 헷갈리는 이름 묶음 하나(/m/일리-크림) */
+function mixed(g) {
+  const my = ++turn, list = g.list.map((x) => ({ ...x }));
+  input.value = g.q;
+  results(g.q, [list, []], [`“${g.q}”`, `이렇게 부탁하면 ${list.length}개가 헷갈려요.${YELLOW(list)}`]);
+  say('wait'); explain(list.slice(0, 5), my);
 }
 
 // 첫 화면의 진열대: 가만히 있어도, "뭐시기"를 눌러도 크림 세 개가 차례로 나온다.
@@ -153,9 +181,7 @@ function say(code, x) {
   el.innerHTML = text && `<span>${esc(text)}</span>${retry ? '<button type="button" data-retry>다시 시도</button>' : ''}`;
 }
 
-const withJosa = (t) => { const c = t.trim().charCodeAt(t.trim().length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '과' : '와'; };
-
-function results(q, [list, more]) {
+function results(q, [list, more], top) {
   current = { q, list, more };
   if (!list.length) {
     const words = clean(q), key = words.join(' ');
@@ -165,7 +191,7 @@ function results(q, [list, more]) {
     <div class="big">${key ? `<a class="sub" href="${shop(key)}">네이버 쇼핑에서 “${esc(key)}” 찾기</a>` : ''}</div>`;
     return;
   }
-  head('list', '혹시 이거예요?', `“${q}”${withJosa(q)} ${list.length > 1 ? `비슷한 이름 ${list.length}개예요.${YELLOW(list)}` : '가장 비슷한 이름이에요.'}`);
+  head('list', ...(top || ['혹시 이거예요?', `“${q}”${josa(q, '과', '와')} ${list.length > 1 ? `비슷한 이름 ${list.length}개예요.${YELLOW(list)}` : '가장 비슷한 이름이에요.'}`]));
   view.innerHTML = `<p id="live" role="status"></p>${tagsHtml(list)}
   ${more.length ? `<button class="sub more" type="button" data-more>비슷한 이름 ${more.length}개 더 보기</button>` : ''}
   <div class="big"><button class="go" type="button" data-ask>부탁한 사람에게 물어보기</button><a class="sub" href="${shop(clean(q).join(' '))}">여기 없어요, 쇼핑에서 찾기</a></div>`;
@@ -186,18 +212,26 @@ function ask(q, list) { // 받는 사람이 보는 화면
   scrollTo(0, 0);
 }
 
-function done(it, keep = true) { // 매장 직원에게 보여 주는 화면
-  turn++; if (keep) mine.add(it.name);
+function done(it, q = '') { // 매장 직원에게 보여 주는 화면
+  turn++; current = { q, list: [it], more: [] };
   head('done', '찾았어요!', '매장에서 이 화면을 보여 주고 물어보세요.');
-  view.innerHTML = `<div class="found"><p class="cat">${esc(it.catName || '제품')}</p><h2 class="name">${nameHtml(it)}</h2></div>
+  view.innerHTML = `<div class="found"><p class="cat">${esc(it.catName || '제품')}</p><h2 class="name">${nameHtml(it)}</h2></div><div id="memo"></div>
   <div class="big"><button class="go" type="button" data-copy="${esc(it.name)}">이름 복사하기</button><a class="sub" href="${shop(it.name)}">네이버 쇼핑에서 보기</a><button class="sub" type="button" data-home>다른 이름 찾기</button></div><p id="live" role="status"></p>`;
-  scrollTo(0, 0);
+  memo(it, q); scrollTo(0, 0);
+}
+/** 찾은 이름 아래의 수첩 한 줄 */
+function memo(it, q, fresh) {
+  const e = book.has(it.name);
+  $('memo').innerHTML = e ? `<div class="memo"><p role="status"><b>${fresh ? '수첩에 적었어요' : '수첩에 있어요'}</b>${whose(e) ? `${esc(whose(e))} = ${esc(it.name)}` : '다음에 열면 이 이름부터 나와요.'}</p><button class="sub" type="button" data-give="${book.get().findIndex((x) => x.name === it.name)}">가족에게 보내기</button></div>`
+    : `<div class="memo"><p><b>수첩에 적어 둘까요?</b>다음에 또 살 때 바로 나와요. 누구 거예요?</p><div class="chips">${WHO.map(([w, t]) => `<button type="button" data-who="${w}">${t}</button>`).join('')}</div></div>`;
 }
 
 /* ---------- 보내기 ---------- */
 const token = (it) => (byId.has(it.id) ? it.id.slice(0, 8) : `~${it.name}`);
 const untoken = (t) => (t.startsWith('~') ? { name: t.slice(1, 80), slug: '', id: '' } : items.find((x) => x.id.startsWith(t) && t.length === 8));
-const link = (p) => `${location.origin}${location.pathname}?${p}`;
+const ROOT = new URL('./', document.baseURI).href; // 공유 주소에서 열어도 첫 화면의 주소
+const link = (path, p) => `${ROOT}${path}${p ? `?${p}` : ''}`;
+const picked = (it, q) => new URLSearchParams({ pick: token(it), ...(q ? { q } : {}) });
 
 function open(title, text, url, buttons) {
   $('sheet-t').textContent = title; $('sheet-m').textContent = text; $('sheet-n').textContent = '';
@@ -214,7 +248,7 @@ async function copy(t) { try { await navigator.clipboard.writeText(t); return tr
 function sendAsk() {
   const { q, list } = current, p = new URLSearchParams({ q });
   list.forEach((x) => p.append('ask', token(x)));
-  open('이렇게 보낼게요', `이 중에 어떤 거야?\n${list.map((x, i) => `${i + 1}. ${x.name}`).join('\n')}\n\n눌러서 골라 줘`, link(p), '<button class="sub" type="button" id="peek">받는 사람 화면 보기</button>');
+  open('이렇게 보낼게요', `이 중에 어떤 거야?\n${list.map((x, i) => `${i + 1}. ${x.name}`).join('\n')}\n\n눌러서 골라 줘`, link('a', p), '<button class="sub" type="button" id="peek">받는 사람 화면 보기</button>');
   $('peek').onclick = () => { sheet.close(); ask(q, list); };
 }
 
@@ -225,7 +259,12 @@ async function api(path) {
     return await r.json();
   } catch (e) { return { live: false, code: e.name === 'TimeoutError' ? 'TIMEOUT' : 'OFFLINE' }; }
 }
-function push(p) { try { history.pushState(null, '', p ? `?${p}` : location.pathname); } catch {} }
+function push(p) { try { history.pushState(null, '', p ? `${ROOT}?${p}` : ROOT); } catch {} }
+
+function give(e) { // 수첩 한 줄을 가족에게
+  const it = items.find((x) => x.name === e.name) || { id: '', name: e.name }, w = whose(e);
+  open('이렇게 보낼게요', `${w ? `${w}${josa(e.q || w, '은', '는')} 이거야!` : '우리가 찾던 거 이거야!'}\n${e.name}`, link('p', picked(it, e.q)));
+}
 
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -242,29 +281,36 @@ view.addEventListener('click', async (e) => {
   if ('more' in d) return showMore();
   if (d.ex) { push(new URLSearchParams({ q: d.ex })); search(d.ex); scrollTo(0, 0); }
   else if (d.pick !== undefined) {
-    const it = current.list[+d.pick];
-    if (document.body.dataset.view !== 'ask') return push(new URLSearchParams({ pick: token(it) })), done(it);
-    open('이렇게 답장할게요', `이거야! ${it.name}`, link(new URLSearchParams({ pick: token(it) })), '<button class="sub" type="button" id="peek">답장을 누르면 나오는 화면 보기</button>');
-    $('peek').onclick = () => { sheet.close(); done(it, false); };
+    const it = current.list[+d.pick], q = current.q;
+    if (document.body.dataset.view !== 'ask') return push(picked(it, q)), done(it, q);
+    open('이렇게 답장할게요', `이거야! ${it.name}`, link('p', picked(it, q)), '<button class="sub" type="button" id="peek">답장을 누르면 나오는 화면 보기</button>');
+    $('peek').onclick = () => { sheet.close(); done(it, q); };
   } else if ('ask' in d) sendAsk();
-  else if ('no' in d) open('이렇게 답장할게요', '이 중에는 없어. 이름을 조금 더 자세히 알려 줄게', link(''));
-  else if (d.open) { const it = items.find((x) => x.name === d.open) || { name: d.open }; push(new URLSearchParams({ pick: it.id ? token(it) : `~${it.name}` })); done(it, false); }
-  else if (d.del) { mine.del(d.del); home(); }
+  else if ('no' in d) open('이렇게 답장할게요', '이 중에는 없어. 이름을 조금 더 자세히 알려 줄게', link('', ''));
+  else if (d.open) { const e = book.get()[+d.open], it = items.find((x) => x.name === e.name) || { id: '', name: e.name }; push(picked(it, e.q)); done(it, e.q); }
+  else if (d.give) give(book.get()[+d.give]);
+  else if (d.who !== undefined) {
+    const it = current.list[0], ok = book.add({ name: it.name, q: clean(current.q).length ? current.q : '', who: d.who, at: today() });
+    if (ok) memo(it, current.q, true); else $('live').textContent = '이 휴대폰에는 적어 둘 수 없어요. 이름을 복사해 두세요.';
+  }
+  else if (d.del) { book.del(book.get()[+d.del].name); home(); }
   else if (d.copy) $('live').textContent = (await copy(d.copy)) ? '이름을 복사했어요.' : '복사하지 못했어요. 이름을 길게 눌러 주세요.';
   else if ('home' in d) $('home').click();
 });
 addEventListener('popstate', route);
 
 function route() {
-  const p = new URLSearchParams(location.search);
+  const p = new URLSearchParams(location.search), m = decodeURIComponent(location.pathname).match(/\/m\/([^/]+)$/)?.[1].normalize('NFC');
+  const g = m && bundles(items).find((x) => x.slug === m);
+  if (g) return mixed(g);
   const asked = p.getAll('ask').slice(0, 8).map(untoken).filter(Boolean), pick = p.get('pick') && untoken(p.get('pick'));
   if (asked.length) ask((p.get('q') || '').slice(0, 40), asked);
-  else if (pick) done(pick);
+  else if (pick) done(pick, (p.get('q') || '').slice(0, 40));
   else if (p.get('q')) search(p.get('q').slice(0, 40));
   else { input.value = ''; home(); }
 }
 
-home();
+if (!location.search && !/\/m\/./.test(location.pathname)) home(); // 공유 주소는 서버가 그려 둔 내용을 그대로 두고 기다린다
 try {
   const [n, q] = await Promise.all(['names', 'quotes'].map((f) => fetch(`data/${f}.json`).then((r) => { if (!r.ok) throw r; return r.json(); })));
   quotes = q; cats = n.cats; week = n.week;
